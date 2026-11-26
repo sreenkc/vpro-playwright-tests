@@ -1,0 +1,7 @@
+{
+  "environments": {
+    "dev": { "baseurl": "https://vproskills.com" },
+    "production": { "baseurl": "https://vproskills.com" }
+  },
+  "activeEnvironment": "dev"
+}

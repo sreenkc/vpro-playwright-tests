@@ -1,0 +1,61 @@
+name: VPRO Playwright Tests
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  playwright:
+    name: Run Playwright tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    defaults:
+      run:
+        working-directory: vpro-playwright-tests
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: vpro-playwright-tests/package-lock.json
+
+      - name: Create test credentials file
+        shell: bash
+        run: |
+          cat > ../FastAPI/.env <<EOF
+          username = ${{ secrets.VPRO_USERNAME }}
+          password = ${{ secrets.VPRO_PASSWORD }}
+          EOF
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run UI and API tests
+        run: npm test
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vpro-playwright-report
+          path: |
+            vpro-playwright-tests/playwright-report/
+            vpro-playwright-tests/test-results/
+          if-no-files-found: ignore
+          retention-days: 14
