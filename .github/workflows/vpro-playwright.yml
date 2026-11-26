@@ -19,7 +19,7 @@ jobs:
 
     defaults:
       run:
-        working-directory: vpro-playwright-tests
+        working-directory: ./
 
     steps:
       - name: Check out repository
@@ -30,15 +30,16 @@ jobs:
         with:
           node-version: 20
           cache: npm
-          cache-dependency-path: vpro-playwright-tests/package-lock.json
+          cache-dependency-path: package-lock.json
 
-      - name: Create test credentials file
+      - name: Configure test credentials
         shell: bash
+        env:
+          VPRO_USERNAME: ${{ secrets.VPRO_USERNAME }}
+          VPRO_PASSWORD: ${{ secrets.VPRO_PASSWORD }}
         run: |
-          cat > ../FastAPI/.env <<EOF
-          username = ${{ secrets.VPRO_USERNAME }}
-          password = ${{ secrets.VPRO_PASSWORD }}
-          EOF
+          echo "VPRO_USERNAME=$VPRO_USERNAME" >> "$GITHUB_ENV"
+          echo "VPRO_PASSWORD=$VPRO_PASSWORD" >> "$GITHUB_ENV"
 
       - name: Install dependencies
         run: npm ci
@@ -55,7 +56,7 @@ jobs:
         with:
           name: vpro-playwright-report
           path: |
-            vpro-playwright-tests/playwright-report/
-            vpro-playwright-tests/test-results/
+            playwright-report/
+            test-results/
           if-no-files-found: ignore
           retention-days: 14

@@ -2,6 +2,13 @@ import fs from 'fs';
 import path from 'path';
 
 export function getCredentials(): { username: string; password: string } {
+  const environmentUsername = process.env.VPRO_USERNAME;
+  const environmentPassword = process.env.VPRO_PASSWORD;
+
+  if (environmentUsername && environmentPassword) {
+    return { username: environmentUsername, password: environmentPassword };
+  }
+
   const envPath = path.resolve(process.cwd(), '../FastAPI/.env');
 
   if (!fs.existsSync(envPath)) {
